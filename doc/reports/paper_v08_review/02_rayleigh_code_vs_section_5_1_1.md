@@ -46,23 +46,15 @@ Operational values, from `options.json` (committed) + `calibration/config.py` de
 | `aerosol_scattering_threshold` (flag −9) | 2.0 | `config.py:209` |
 
 **The v2.2 question.** `ops/config.sh:19-40` contains a *commented-out* "v2.2 CUTOVER BLOCK" (`ALC_FULLCAL_DIR=…v2.2`,
-`ALC_MOLECULAR_METHOD="eprof_v2.2"`, `ALC_WV_SPECTRUM='{"CL61": [910.55, 0.188]}'`). Commit d8788a5 (2026-08-17) says
-"deploying the code must not flip anything; the flip is uncommenting the block", and `doc/OPERATIONS_v22_cutover.md`
-states that at the time of writing "le cron du serveur tourne encore `eprof_v2`". `CLAUDE.md` asserts (2026-08-31)
-that the NetCDFs E-PROFILE publishes carry `calibration_version` 220 (= eprof_v2.2, `output.py:185-190`) and
-reproduce the 910.55/0.188 reruns night-for-night. **Whether the server's `ops/config.sh` has the block uncommented
+`ALC_MOLECULAR_METHOD="eprof_v2.2"`, `ALC_WV_SPECTRUM='{"CL61": [910.55, 0.188]}'`). Commit d8788a5 (2026-08-17) says "deploying the code must not flip anything; the flip is uncommenting the block", and `doc/OPERATIONS_v22_cutover.md` states that at the time of writing "le cron du serveur tourne encore `eprof_v2`". `CLAUDE.md` asserts (2026-08-31) that the NetCDFs E-PROFILE publishes carry `calibration_version` 220 (= eprof_v2.2, `output.py:185-190`) and reproduce the 910.55/0.188 reruns night-for-night. **Whether the server's `ops/config.sh` has the block uncommented
 is server-side state that cannot be determined from the repository.** Consequences for the paper:
 
 * The paper's **"version 2.0"** + **"910.55 nm / 0.188 nm"** is not a configuration that exists in the code: with
-  the committed configuration (eprof_v2) the CL61 is WV-corrected with **910.74 nm / FWHM 1.0 nm**; the 910.55/0.188
-  spectrum is only ever set *together with* `eprof_v2.2` by the cutover block. Either the paper describes v2.2 (and
-  must then also describe the v2.2 noise-aware fallback tier, see §2 B6) or it describes v2.0 with the wrong
-  spectrum. Appendix 1 ("the manufacturer spectrum … is therefore used operationally") agrees with v2.2.
+  the committed configuration (eprof_v2) the CL61 is WV-corrected with **910.74 nm / FWHM 1.0 nm**; the 910.55/0.188 spectrum is only ever set *together with* `eprof_v2.2` by the cutover block. Either the paper describes v2.2 (and must then also describe the v2.2 noise-aware fallback tier, see §2 B6) or it describes v2.0 with the wrong spectrum. Appendix 1 ("the manufacturer spectrum … is therefore used operationally") agrees with v2.2.
 * `doc/reports/01_rayleigh_calibration.md:123,1144` still says the deployed network runs E-PROF v1.0 — stale.
-* Branch `main` (which the memory notes call "operational code only") has `options.json` → `eprof_v1.2` and
-  `/data/pay/...` paths: it is frozen and far behind; it is **not** what the paper describes.
-
-Everything below is checked against **eprof_v2 as committed**, with v2.2 differences called out explicitly.
+* Branch `main` (which the memory notes call "operational code only") has `options.json` → `eprof_v1.2` and `/data/pay/...` paths: it is frozen and far behind; it is **not** what the paper describes.
+  
+  Everything below is checked against **eprof_v2 as committed**, with v2.2 differences called out explicitly.
 
 ---
 

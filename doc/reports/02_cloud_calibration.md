@@ -2,21 +2,9 @@
 
 *Consolidated 2026-07-10 (M. Hervo, MeteoSwiss E-PROFILE ALC). Merges: cloud_optimization_report.md, cbh_calibration_integration/README.md, cloud_yield_l1/README.md.*
 
-This report is the durable reference for the **absolute liquid-cloud (O'Connor/Hopkin)
-calibration** of the E-PROFILE ceilometers CL31 / CL51 / CL61 (and, by extension, CHM15k /
-Mini-MPL): how the method uses height, the gate-configuration sweep that fixed the operational
-gates, how the network yield was raised, and why the calibration is robust to the Vaisala
-cloud-base-height (CBH) bias. The multiple-scattering η correction that couples into this method
-has its **own** consolidated report — see [04_multiple_scattering.md](04_multiple_scattering.md);
-it is summarised here in one paragraph only.
+This report is the durable reference for the **absolute liquid-cloud (O'Connor/Hopkin) calibration** of the E-PROFILE ceilometers CL31 / CL51 / CL61 (and, by extension, CHM15k / Mini-MPL): how the method uses height, the gate-configuration sweep that fixed the operational gates, how the network yield was raised, and why the calibration is robust to the Vaisala cloud-base-height (CBH) bias. The multiple-scattering η correction that couples into this method has its **own** consolidated report — see [04_multiple_scattering.md](04_multiple_scattering.md); it is summarised here in one paragraph only.
 
-> **Coefficient convention.** All coefficients follow the Wiegner lidar constant
-> `C_L = RCS/β_att` (see
-> [report 09 §1](09_calibration_stability_monitoring.md)). The cloud
-> method's native O'Connor multiplier `C` (`β_true = C·β_file`, ≈1) is reported as the absolute
-> `C_L = calibration_constant_0 / C`, with the dimensionless inverse `1/C` alongside. `σ_SD` is a
-> *relative* metric, identical for `C`, `1/C` and `C_L`, so all variability results below are
-> convention-independent.
+> **Coefficient convention.** All coefficients follow the Wiegner lidar constant `C_L = RCS/β_att` (see [report 09 §1](09_calibration_stability_monitoring.md)). The cloud method's native O'Connor multiplier `C` (`β_true = C·β_file`, ≈1) is reported as the absolute `C_L = calibration_constant_0 / C`, with the dimensionless inverse `1/C` alongside. `σ_SD` is a *relative* metric, identical for `C`, `1/C` and `C_L`, so all variability results below are convention-independent.
 
 ## Contents
 1. [Method — how the calibration uses height](#1-method--how-the-calibration-uses-height)
@@ -52,14 +40,12 @@ height* are load-bearing and were verified against the current code:
    reported CBH falls outside `[cbh_minheight, cbh_maxheight]` (currently 500–2400 m), falling back
    to the β-peak height when CBH is missing. It moves no integral bound.
 
-This is by design and matches all three independent published implementations of the method
-(Cloudnet/cloudnetpy, ALCF), each of which integrates over a fixed altitude window (or the whole
-column) and locates the cloud by a relative peak test — never from a detected cloud base. Because a
-calibration-grade liquid cloud *totally attenuates* the beam, `β` above the cloud is ≈ 0 and
-integrating the whole column is equivalent to "integrating through the cloud".
-
-The **quality/window/energy filters** (`calibration/cloud/_filters.py::apply_instrument_filters`,
-vectorised over profiles) are:
+   This is by design and matches all three independent published implementations of the method
+   (Cloudnet/cloudnetpy, ALCF), each of which integrates over a fixed altitude window (or the whole
+   column) and locates the cloud by a relative peak test — never from a detected cloud base. Because a calibration-grade liquid cloud *totally attenuates* the beam, `β` above the cloud is ≈ 0 and integrating the whole column is equivalent to "integrating through the cloud".
+   
+   The **quality/window/energy filters** (`calibration/cloud/_filters.py::apply_instrument_filters`,
+   vectorised over profiles) are:
 
 - **quality flag** — reject any profile with a non-zero quality flag inside the 100–2400 m band;
 - **window transmission** — a **reject-only** gate: a profile is dropped when the reported window
@@ -70,57 +56,29 @@ vectorised over profiles) are:
 
 ## 2. CBH robustness — the Vaisala into-cloud bias does not matter
 
-**Question (F. Vogt / CBH-definition discussion).** Vaisala ceilometers do not report the *true*
-cloud base: they report the height where the backscatter maximum sits — informally "where a pilot
-can no longer see the ground" — i.e. some way *into* the cloud. On the worked example
-(KLEINE-BROGEL, 2026-03-01) it looked as though *the beginning of the cloud is not being
+**Question (F. Vogt / CBH-definition discussion).** Vaisala ceilometers do not report the *true* cloud base: they report the height where the backscatter maximum sits — informally "where a pilot can no longer see the ground" — i.e. some way *into* the cloud. On the worked example (KLEINE-BROGEL, 2026-03-01) it looked as though *the beginning of the cloud is not being
 integrated*. Is that a real problem for the calibration?
 
-**Bottom line: no — the calibration is robust to the CBH definition.** The O'Connor integral is
-taken over the *fixed* 100–2400 m range-gate window (§1), not from the reported cloud base, so the
-lower part of the cloud is fully captured no matter where CBH is reported. What looked wrong is the
-**diagnostic annotation** — the green "where B accumulates" band, which was anchored at the reported
-CBH even though ~59 % of the integral actually sits *below* it. The fix is **cosmetic (plot only);
-no calibration code changed**.
+**Bottom line: no — the calibration is robust to the CBH definition.** The O'Connor integral is taken over the *fixed* 100–2400 m range-gate window (§1), not from the reported cloud base, so the lower part of the cloud is fully captured no matter where CBH is reported. What looked wrong is the **diagnostic annotation** — the green "where B accumulates" band, which was anchored at the reported CBH even though ~59 % of the integral actually sits *below* it. The fix is **cosmetic (plot only); no calibration code changed**.
 
 ![The cloud diagnostic in question — KLEINE_BROGEL 2026-03-01](cbh_calibration_integration/cloud_diagnostic_example.png)
 
-*The worked example. The green "where B accumulates (CBH→+300 m)" sub-band in the top-right profile
-panel is what prompted the question: it starts at the reported cloud base and points upward, so it
-looks as if the lower cloud is left out. The diagnostic below shows ~59 % of the integral actually
-lies below that line — and is fully captured by the (gold) integration window.*
+*The worked example. The green "where B accumulates (CBH→+300 m)" sub-band in the top-right profile panel is what prompted the question: it starts at the reported cloud base and points upward, so it looks as if the lower cloud is left out. The diagnostic below shows ~59 % of the integral actually lies below that line — and is fully captured by the (gold) integration window.*
 
 ### 2.1 Why "cloud base" is ambiguous
 
-There is no single physical definition of "cloud base", which is exactly why ceilometers from
-different manufacturers disagree (CeiLinEx2015 / TECO-2016, ~70 m inter-manufacturer spread for
-stratus/Sc, km-scale in multi-layer cloud). WMO CIMO states the achievable CBH uncertainty is
-"undetermined because no clear definition exists". The **Vaisala** CL31/CL51/CL61 base is the
-*height of the backscatter maximum* (Eberhard 1986) — by construction *inside* the cloud, above the
-first droplets. Reported into-cloud offsets range from ~400 m in heavily polluted mid-level cloud
-(Wang 2017) to only tens of metres in clean stratocumulus; the CHM15k triggers lower (ascending
-branch) than the Vaisala maximum (Martucci 2010). The concern is well founded *in general*: the
-reported CBH is biased high relative to the optical onset. The question is only whether the
-**calibration** cares — and it does not.
+There is no single physical definition of "cloud base", which is exactly why ceilometers from different manufacturers disagree (CeiLinEx2015 / TECO-2016, ~70 m inter-manufacturer spread for stratus/Sc, km-scale in multi-layer cloud). WMO CIMO states the achievable CBH uncertainty is "undetermined because no clear definition exists". The **Vaisala** CL31/CL51/CL61 base is the *height of the backscatter maximum* (Eberhard 1986) — by construction *inside* the cloud, above the first droplets. Reported into-cloud offsets range from ~400 m in heavily polluted mid-level cloud (Wang 2017) to only tens of metres in clean stratocumulus; the CHM15k triggers lower (ascending branch) than the Vaisala maximum (Martucci 2010). The concern is well founded *in general*: the reported CBH is biased high relative to the optical onset. The question is only whether the **calibration** cares — and it does not.
 
 ### 2.2 Diagnostic — `scripts/diagnose_cbh_integration.py`
 
-For **every profile selected for calibration** (220 profiles, KLEINE_BROGEL, Vaisala **CL31**,
-2026-03 to 2026-05), the script measures — within the 100–2400 m gate window — the reported CBH,
-the β-peak height (`argmax β`), a β optical onset (first gate where `β ≥ 10 %` of the peak, a proxy
-for the first cloud particles), the cumulative integral B(z) and the heights at 10/50/90 % of the
-total, and the **fraction of B below the reported CBH**.
+For **every profile selected for calibration** (220 profiles, KLEINE_BROGEL, Vaisala **CL31**, 2026-03 to 2026-05), the script measures — within the 100–2400 m gate window — the reported CBH, the β-peak height (`argmax β`), a β optical onset (first gate where `β ≥ 10 %` of the peak, a proxy for the first cloud particles), the cumulative integral B(z) and the heights at 10/50/90 % of the total, and the **fraction of B below the reported CBH**.
 
 **A representative selected profile:**
 
 ![Selected profile and where B accumulates](cbh_calibration_integration/cbh_integration_profile.png)
 
-*Left:* the attenuated-backscatter profile. The optical onset (blue, 1380 m), the β-peak (orange,
-1440 m) and the reported CBH (red dashed, 1429 m) all sit within ~60 m of one another; the gold band
-is the 100–2400 m integration window. *Right:* the cumulative integral B(z). B is essentially zero
-below ~1.35 km, then climbs almost vertically through the cloud: **10 % of B by 1400 m, 50 % by
-1440 m, 90 % by 1500 m**. The reported CBH cuts the cloud roughly in half — about half of the
-calibration signal lies **below** it — yet all of it is inside the integration window.
+*Left:* the attenuated-backscatter profile. The optical onset (blue, 1380 m), the β-peak (orange, 1440 m) and the reported CBH (red dashed, 1429 m) all sit within ~60 m of one another; the gold band is the 100–2400 m integration window. *Right:* the cumulative integral B(z). B is essentially zero below ~1.35 km, then climbs almost vertically through the cloud: **10 % of B by 1400 m, 50 % by
+1440 m, 90 % by 1500 m**. The reported CBH cuts the cloud roughly in half — about half of the calibration signal lies **below** it — yet all of it is inside the integration window.
 
 **Aggregate over 220 selected profiles:**
 
@@ -132,38 +90,22 @@ calibration signal lies **below** it — yet all of it is inside the integration
 | reported CBH − optical onset | **+37 m** | (p90 +67 m) |
 | **fraction of B below reported CBH** | **59 %** | 46 % → 70 % |
 
-**Reading.** For this Vaisala CL31 the reported CBH sits almost exactly at the β-peak (median +2 m)
-and only ~37 m (3–4 range gates) above the optical onset — a *modest* into-cloud bias, exactly the
-Eberhard backscatter-maximum definition. But because the cloud's backscatter peaks right around the
-reported CBH, a **median 59 % of the calibration integral accumulates below the reported CBH**. The
-integral captures it because it does not start at CBH.
+**Reading.** For this Vaisala CL31 the reported CBH sits almost exactly at the β-peak (median +2 m) and only ~37 m (3–4 range gates, given a 10 m range resolution) above the optical onset — a *modest* into-cloud bias, exactly the Eberhard backscatter-maximum definition. But because the cloud's backscatter peaks right around the reported CBH, a **median 59 % of the calibration integral accumulates below the reported CBH**. The integral captures it because it does not start at CBH.
+
+- optical onset: hight at which backscatter begins to increase due to cloud droplets
+- $\beta$-peak: Height of the maximum attenuated backscatter within the cloud. $z_\textrm{CBH}-z_\textrm{peak}$ = 2 m, $z_\textrm{CBH}-z_\textrm{onset}$ = 37 m.
+
+
 
 ### 2.3 Verdict from the literature
 
-No implementation depends on CBH for the calibration, and none reports a CBH-sensitivity analysis:
-an integral over a fixed window through a fully-attenuating cloud is insensitive to where CBH is
-declared. Sub-cloud contamination is separately capped by the < 5 % aerosol-ratio filter. The ~70 m
-CBH ambiguity degrades **CBH-based products** (aviation ceiling, cloud-radiative-effect estimates),
-**not** the O'Connor/Hopkin calibration constant. **Boundary condition:** this holds *only* because
-B is a fixed-window / whole-column integral. An implementation that anchored its window to a detected
-CBH would reintroduce the dependence and could clip the lower cloud — our `calculate_lidar_ratio`
-integrates over the fixed `[cal_minheight, cal_maxheight]` gate, so we are on the safe side.
+No implementation depends on CBH for the calibration, and none reports a CBH-sensitivity analysis: an integral over a fixed window through a fully-attenuating cloud is insensitive to where CBH is declared. Sub-cloud contamination is separately capped by the < 5 % aerosol-ratio filter. The ~70 m CBH ambiguity degrades **CBH-based products** (aviation ceiling, cloud-radiative-effect estimates), **not** the O'Connor/Hopkin calibration constant. **Boundary condition:** this holds *only* because B is a fixed-window / whole-column integral. An implementation that anchored its window to a detected CBH would reintroduce the dependence and could clip the lower cloud — our `calculate_lidar_ratio` integrates over the fixed `[cal_minheight, cal_maxheight]` gate, so we are on the safe side.
 
-**Diagnostic recommendation (plot-only, no behaviour change):** re-anchor the green band from the
-optical onset (or β-peak − ~60 m) up to β-peak + ~100 m (the 10 %→90 % cumulative-B layer) instead
-of CBH → CBH+300 m; optionally overlay the cumulative-B curve; and note in the caption that "reported
-CBH is used only as a coarse acceptance gate; it does not bound the integral".
+**Diagnostic recommendation (plot-only, no behaviour change):** re-anchor the green band from the optical onset (or β-peak − ~60 m) up to β-peak + ~100 m (the 10 %→90 % cumulative-B layer) instead of CBH → CBH+300 m; optionally overlay the cumulative-B curve; and note in the caption that "reported CBH is used only as a coarse acceptance gate; it does not bound the integral".
 
 ## 3. Multiple-scattering coupling (cross-link)
 
-The O'Connor constraint carries a multiple-scattering efficiency factor η in `B = 1/(2ηS)`, so the
-recovered coefficient scales directly with the η(cloud-base) applied. As of **2026-07** η comes from
-the **PVC (Hogan 2006) tables at droplet radius a_G = 5.5 µm** (11 µm diameter; α = 10 /km), and
-**each Vaisala type has its own table** (CL61 no longer borrows CL51's; CL31's wider 0.83 mrad FOV
-gets a stronger correction; PVC tables were also added for CHM15k / Mini-MPL / MPL, plus a saturation
-warning). At low cloud base η ≈ 0.95, i.e. ~9 % lower C for low clouds — the bulk of calibration
-scenes. The full derivation, per-type tables and validation live in
-**[04_multiple_scattering.md](04_multiple_scattering.md)** and are *not* reproduced here.
+The O'Connor constraint carries a multiple-scattering efficiency factor η in `B = 1/(2ηS)`, so the recovered coefficient scales directly with the η(cloud-base) applied. As of **2026-07** η comes from the **PVC (Hogan 2006) tables at droplet radius a_G = 5.5 µm** (11 µm diameter; α = 10 /km), and **each Vaisala type has its own table** (CL61 no longer borrows CL51's; CL31's wider 0.83 mrad FOV gets a stronger correction; PVC tables were also added for CHM15k / Mini-MPL / MPL, plus a saturation warning). At low cloud base η ≈ 0.95, i.e. ~9 % lower C for low clouds — the bulk of calibration scenes. The full derivation, per-type tables and validation live in **[04_multiple_scattering.md](04_multiple_scattering.md)** and are *not* reproduced here.
 *(Superseded 2026-07: the legacy Hopkin / fitted 8 µm ladder with η ≈ 0.83 at low cloud base is no
 longer used.)*
 
@@ -178,13 +120,13 @@ calibrations** and the **short-term variability** (σ_SD) of the coefficient.
 - **σ_SD** = robust successive-difference precision of the nightly `C_L` (% of median; lower better;
   invariant under `C → 1/C`).
 
-Scope: every CL31/CL51/CL61 stream in the 2026 archive (212 / 49 / 11). **Phase 1** = top-10 streams
-per type; **phase 2** = full network (272 streams, L2). Per day the calibration runs **once** (read +
-pre-average + water-vapour correction — the expensive steps, CAMS cached per file+location for ~3×
-speed) and every config is then evaluated on the WV-corrected data (cheap).
+  Scope: every CL31/ CL51/ CL61 stream in the 2026 archive (212 / 49 / 11). **Phase 1** = top-10 streams
+  per type; **phase 2** = full network (272 streams, L2). Per day the calibration runs **once** (read +
+  pre-average + water-vapour correction — the expensive steps, CAMS cached per file+location for ~3×
+  speed) and every config is then evaluated on the WV-corrected data (cheap).
 
-8 configurations (gates not listed are at the MATLAB defaults: `n_consecutive=5,
-consistency_range=10, ratio_filter=0.05, cbh/cal_max=2400, temp=-20, attenuation_factor=20`):
+  8 configurations (gates not listed are at the MATLAB defaults: `n_consecutive=5,
+  consistency_range=10, ratio_filter=0.05, cbh/cal_max=2400, temp=-20, attenuation_factor=20`):
 
 | config | change |
 |---|---|
@@ -202,14 +144,14 @@ consistency_range=10, ratio_filter=0.05, cbh/cal_max=2400, temp=-20, attenuation
 ⚠ CL61 numbers computed with the retired WV model 910.74 nm / 1.0 nm. The correct CL61 line is 910.55 nm / 0.188 nm (Vaisala datasheet B211780EN, DA10 guide M212895EN-E); see wv_cl61_91074_audit.md
 
 <!-- l55-update -->
-**Update 2026-11-02: 910.55 nm (correct) vs 910.74 nm (retired model).** 910.55 nm / FWHM 0.188 nm is the correct CL61 line (Vaisala datasheet B211780EN, DA10 guide M212895EN-E). The CL61 numbers here are yields and relative scatters (σ). The retired WV model scales the CL61 constant (Rayleigh ×1/0.81, cloud ×1/0.86) and adds a humidity- and CBH-dependent term (≈ +9 %/km in CBH; seasonal through the WV column), which inflates σ somewhat. Yields are unaffected, because the WV correction does not gate profiles. Not rerun: these are precision/yield screens, and at the correct line the σ values can only stay equal or decrease. The gate ranking (K6/K7) is a CL31/CL51/CL61 trade-off; only the CL61 σ_SD column can move, and only downward.
+**Update 2026-11-02: 910.55 nm (correct) vs 910.74 nm (retired model).** 910.55 nm / FWHM 0.188 nm is the correct CL61 line (Vaisala datasheet B211780EN, DA10 guide M212895EN-E). The CL61 numbers here are yields and relative scatters (σ). The retired WV model scales the CL61 constant (Rayleigh ×1/0.81, cloud ×1/0.86) and adds a humidity- and CBH-dependent term (≈ +9 %/km in CBH; seasonal through the WV column), which inflates σ somewhat. Yields are unaffected, because the WV correction does not gate profiles. Not rerun: these are precision/yield screens, and at the correct line the σ values can only stay equal or decrease. The gate ranking (K6/K7) is a CL31/ CL51/ CL61 trade-off; only the CL61 σ_SD column can move, and only downward. 
 
 valid % / σ_SD % (median over streams):
 
 | config | CL31 | CL51 | CL61 |
 |---|---|---|---|
 | K0 baseline | 37 / 5.8 | 30 / 6.2 | 19 / 9.1 |
-| K1 n_consec=3 | 53 / 6.3 | 44 / 6.4 | 32 / **7.7** |
+| K1 n_consec=3 (n_consecutive) | 53 / 6.3 | 44 / 6.4 | 32 / **7.7** |
 | K2 consist≤20 | 39 / 6.7 | 33 / 6.4 | 22 / 8.0 |
 | K3 ratio≤0.10 | 40 / **5.4** | 39 / 7.0 | 29 / 8.1 |
 | K4 cbh≤3 km | 42 / 6.0 | 32 / 6.7 | 22 / 7.2 |
@@ -249,18 +191,9 @@ All 272 streams, L2, day-sampled (every 5th day). Valid % / σ_SD % (median over
 
 ![Valid cloud-calibration fraction by config, full network (L2), per instrument type.](figs_extracted/cloud_optimization_report_03.png)
 
-**What the full network shows.** Easing the gates still roughly doubles yield vs baseline (K6 vs K0:
-CL31 25 → 50, CL51 29 → 52, CL61 17 → 38 %), confirming the phase-1 *direction*. But the clean
-phase-1 ranking does not survive: **K6's CL61 σ_SD jumps to 16.8 %** (worst of any config), while
-**K7 reaches 62 / 67 / 62 % valid at a uniform σ_SD ≈ 12 %** and, for CL61, beats K6 on *both* axes.
-The low-σ cluster (K1 / K3 / K4 / K5) trades yield for precision. So the full-network trade-off is
-either **K7 (yield-first)** or **K1 (`n_consecutive=3` only, precision-first)**: 40 / 38 / 25 % valid
-at σ_SD 8.8 / 9.8 / 11.0 %. K6 is a middle option for CL31/CL51 only, **not recommended for CL61**.
+**What the full network shows.** Easing the gates still roughly doubles yield vs baseline (K6 vs K0: CL31 25 → 50, CL51 29 → 52, CL61 17 → 38 %), confirming the phase-1 *direction*. But the clean phase-1 ranking does not survive: **K6's CL61 σ_SD jumps to 16.8 %** (worst of any config), while **K7 reaches 62 / 67 / 62 % valid at a uniform σ_SD ≈ 12 %** and, for CL61, beats K6 on *both* axes. The low-σ cluster (K1 / K3 / K4 / K5) trades yield for precision. So the full-network trade-off is either **K7 (yield-first)** or **K1 (`n_consecutive=3` only, precision-first)**: 40 / 38 / 25 % valid at σ_SD 8.8 / 9.8 / 11.0 %. K6 is a middle option for CL31/CL51 only, **not recommended for CL61**.
 
-> *Caveat.* Phase 2 is **day-sampled (every 5th day)** for tractability, which inflates the absolute
-> σ_SD (successive-difference metric). Compare configs *within* phase 2, not against phase-1's daily
-> σ_SD; the config *ranking* is the meaningful comparison. This is also why the sweep pointed at
-> gate relaxation (K6/K7) but the finally-adopted operational configuration keeps the literature
+> *Caveat.* Phase 2 is **day-sampled (every 5th day)** for tractability, which inflates the absolute σ_SD (successive-difference metric). Compare configs *within* phase 2, not against phase-1's daily σ_SD; the config *ranking* is the meaningful comparison. This is also why the sweep pointed at gate relaxation (K6/K7) but the finally-adopted operational configuration keeps the literature
 > gates and wins yield through cadence instead — see §6–7.
 
 ## 5. L1 vs L2 and pre-averaging — finer is better
@@ -302,38 +235,22 @@ averaging:**
 
 ![Optimal pre-averaging for cloud calibration: yield (left) and σ_SD (right) vs average_time_s, native L1, K6 gates. Finer is better on both.](figs_extracted/cloud_optimization_report_04.png)
 
-**Why (opposite of Rayleigh).** The cloud return is strong, so averaging gives no SNR benefit; it
-only **blends cloud-present and cloud-absent profiles** within each bin, pushing profiles out of the
-"fully-attenuating + temporally-consistent" gates and biasing ∫β dz. Rayleigh averages to lift the
-*weak* molecular signal aloft — cloud calibration has the opposite need.
+**Why (opposite of Rayleigh).** The cloud return is strong, so averaging gives no SNR benefit; it only **blends cloud-present and cloud-absent profiles** within each bin, pushing profiles out of the "fully-attenuating + temporally-consistent" gates and biasing ∫β dz. Rayleigh averages to lift the*weak* molecular signal aloft — cloud calibration has the opposite need.
 
 **Mechanism confirmed by a stage trace** (CL61 0-20000-0-03808, K6): native L1 carries **1437
-profiles/day** (~60 s) vs 288 at 300 s. The `n_consecutive` gate needs several *consecutive* in-cloud
-profiles within tolerance — at 60 s that is ~minutes of stable cloud, at 300 s ~15 min — so coarse
-binning collapses the valid count (2026-02-04 **71 → 3**, 2026-02-12 **64 → 0**). Crucially, at the
-*same* 300 s grid **L1 ≈ L2** (3 vs 3, 0 vs 0) — so the L1↔L2 cloud difference is the
-**cadence/averaging**, not a data-quality gap. (The L1↔L2 Rayleigh difference is the *same grid
-story, opposite sign*: Rayleigh needs the coarser L2 grid, cloud needs the fine native grid.)
+profiles/day** (~60 s) vs 288 at 300 s. The `n_consecutive` gate needs several *consecutive* in-cloud profiles within tolerance — at 60 s that is ~minutes of stable cloud, at 300 s ~15 min — so coarse binning collapses the valid count (2026-02-04 **71 → 3**, 2026-02-12 **64 → 0**). Crucially, at the *same* 300 s grid **L1 ≈ L2** (3 vs 3, 0 vs 0) — so the L1↔L2 cloud difference is the
+**cadence/averaging**, not a data-quality gap. (The L1↔L2 Rayleigh difference is the *same grid story, opposite sign*: Rayleigh needs the coarser L2 grid, cloud needs the fine native grid.)
 
 **This reframes L1 vs L2.** L2's only structural disadvantage for cloud is its **fixed ~5-min
-grid** — a sub-optimal point on this curve. Native-resolution L1 (no averaging) out-yields L2 @ 300 s
-for CL31 (79 vs 67 %) and CL61 (68 vs 42 %), though at higher σ_SD. The operational answer (§7) is to
-run on the **fine (30 s) shared working grid** and never pre-average further.
+grid** — a sub-optimal point on this curve. Native-resolution L1 (no averaging) out-yields L2 @ 300 s for CL31 (79 vs 67 %) and CL61 (68 vs 42 %), though at higher σ_SD. The operational answer (§7) is to run on the **fine (30 s) shared working grid** and never pre-average further.
 
 ## 6. Raising network yield (five propositions on L1)
 
-*Source: `validation/cloud_yield_experiment.py` → `cloud_yield_analyze.py`.* The dashboard reported
-**no valid cloud calibration for CL61**, and low yield for CL31/CL51. Five propositions were tested
-on **all 11 CL61 + top-10 CL31 + top-10 CL51** streams (31 streams, ~30 sampled days each, Jan–May
-2026, CAMS-cached), scored by the dashboard's own success criterion: a **valid calibration = a
-positive lidar constant `C_L`** (not merely a finite O'Connor coefficient).
+*Source: `validation/cloud_yield_experiment.py` → `cloud_yield_analyze.py`.* The dashboard reported **no valid cloud calibration for CL61**, and low yield for CL31/CL51. Five propositions were tested on **all 11 CL61 + top-10 CL31 + top-10 CL51** streams (31 streams, ~30 sampled days each, Jan–May 2026, CAMS-cached), scored by the dashboard's own success criterion: a **valid calibration = a positive lidar constant `C_L`** (not merely a finite O'Connor coefficient).
 
 ### 6.1 Root cause of "0 valid CL61" — a C_L bookkeeping gap, not a yield problem
 
-CL61 L1 is **already attenuated backscatter** (no raw-counts constant), so
-`data.calibration_constant_applied = None` and the headline `C_L = const / coef` is **NaN** even when
-a perfectly good coefficient is found — and the dashboard's "valid = C_L > 0" guard drops every CL61
-cloud calibration.
+CL61 L1 is **already attenuated backscatter** (no raw-counts constant), so `data.calibration_constant_applied = None` and the headline `C_L = const / coef` is **NaN** even when a perfectly good coefficient is found — and the dashboard's "valid = C_L > 0" guard drops every CL61 cloud calibration.
 
 | type | example | n_profiles | coefficient (cal_median) | C_L (lidar_constant) | applied const |
 |---|---|---:|---:|---:|---:|
@@ -387,9 +304,9 @@ sets `lidar_constant = cc_applied / cal_median`.
   the operational Kalman best-estimate already smooths; CL61's σ at P5 (9.7 %) is as good as
   CL31/CL51.
 
-**Robustness (not a median artifact).** Per-station P5 dashboard-valid%: CL31 **10/10** streams valid
-(56–91 %), CL51 **9/10** (22–91 %), CL61 **9/11** (9–78 %). So P5 takes CL61 from **0 streams**
-producing any valid calibration to **9 of 11** — broad-based, not driven by a few streams.
+  **Robustness (not a median artifact).** Per-station P5 dashboard-valid%: CL31 **10/10** streams valid
+  (56–91 %), CL51 **9/10** (22–91 %), CL61 **9/11** (9–78 %). So P5 takes CL61 from **0 streams**
+  producing any valid calibration to **9 of 11** — broad-based, not driven by a few streams.
 
 ### 6.4 Why σ_SD roughly doubles (6–7 % → 10–11 %), and is it acceptable?
 
@@ -406,19 +323,18 @@ Isolating each knob (CL31 σ_SD) shows the dominant cause is the temporal-consis
   `attenuation_factor` 20→10 accepts clouds not *fully* opaque, where `B = 1/(2S)` holds less
   exactly. Native cadence adds ~2 pp.
 
-For **CL31/CL51**, P5 **densifies the calibration 4–9×** (e.g. n=3→27/night-sample) **around the same
-central C_L** — baseline and P5 medians coincide, so the extra nights add scatter but **no bias**.
+  For **CL31/CL51**, P5 **densifies the calibration 4–9×** (e.g. n=3→27/night-sample) **around the same
+  central C_L** — baseline and P5 medians coincide, so the extra nights add scatter but **no bias**.
 
-![CL31 — baseline vs P5 C_L time series](cloud_yield_l1/cl_timeseries_CL31.png)
-![CL51 — baseline vs P5 C_L time series](cloud_yield_l1/cl_timeseries_CL51.png)
+  ![CL31 — baseline vs P5 C_L time series](cloud_yield_l1/cl_timeseries_CL31.png)
+  ![CL51 — baseline vs P5 C_L time series](cloud_yield_l1/cl_timeseries_CL51.png)
 
-For **CL61**, baseline is **empty** (0 valid), so P5 is the only series. Most stations are usable and
-tight (e.g. 0-20000-0-06418 σ ≈ 12 %, 0-20000-0-11538 a clean ~1.2 plateau), but a **few are noisy**
-(n ≤ 5 with 1–2 outliers → σ 40–400 %). CL61's median σ ≈ 10 % is real for the well-sampled streams;
-a handful will need the Kalman smoothing or a slightly tighter CL61-specific gate. Net: P5 makes CL61
-*calibratable at all*; precision is good where there is enough data.
-
-![CL61 — P5 C_L time series (baseline is empty: 0 valid)](cloud_yield_l1/cl_timeseries_CL61.png)
+  For **CL61**, baseline is **empty** (0 valid), so P5 is the only series. Most stations are usable and
+  tight (e.g. 0-20000-0-06418 σ ≈ 12 %, 0-20000-0-11538 a clean ~1.2 plateau), but a **few are noisy**
+  (n ≤ 5 with 1–2 outliers → σ 40–400 %). CL61's median σ ≈ 10 % is real for the well-sampled streams;
+  a handful will need the Kalman smoothing or a slightly tighter CL61-specific gate. Net: P5 makes CL61 *calibratable at all*; precision is good where there is enough data.
+  
+  ![CL61 — P5 C_L time series (baseline is empty: 0 valid)](cloud_yield_l1/cl_timeseries_CL61.png)
 
 ## 7. Adopted operational configuration
 
@@ -435,7 +351,7 @@ through **cadence** instead of gate relaxation.
 **Two changes are current in the code:**
 
 1. **CL61 applied-constant fallback** — `INSTRUMENT_CAL_DEFAULT["CL61"] = 1.0` (also 1e8 for
-   CL31/CL51, 3e11 for CHM15k, 5e5 for Mini-MPL). Prerequisite for *any* CL61 cloud yield (§6.1).
+   CL31/ CL51, 3e11 for CHM15k, 5e5 for Mini-MPL). Prerequisite for *any* CL61 cloud yield (§6.1).
    Confirmed in `calibration/cloud/calibration.py`.
 2. **Fine 30 s / 10 m working grid, literature gates unchanged.** Finer cadence supplies ~10× more
    in-cloud profiles, so the strict 5-consecutive gate is met far more often *without* relaxing it.
@@ -444,9 +360,9 @@ through **cadence** instead of gate relaxation.
    path consumes. (The legacy standalone `CloudCalConfig.average_time_s = 300` default applies only to
    the old direct `build_cloud_input_from_day` path, not to the operational read-once flow.)
 
-At the literature gates and 30 s cadence, with the CL61 fallback, median dashboard-valid yield goes
-**16 → 53 % (CL31)**, **11 → 45 % (CL51)**, **0 → 13 % (CL61)** at σ_SD essentially unchanged
-(CL31 7.4 → 9.5, CL51 7.5 → 7.8, CL61 10.2).
+   At the literature gates and 30 s cadence, with the CL61 fallback, median dashboard-valid yield goes
+   **16 → 53 % (CL31)**, **11 → 45 % (CL51)**, **0 → 13 % (CL61)** at σ_SD essentially unchanged
+   (CL31 7.4 → 9.5, CL51 7.5 → 7.8, CL61 10.2).
 
 > **Superseded 2026-07 — window-transmission correction reverted.** An interim version *corrected*
 > β by the two-way window transmission (`β /= (T/100)²`, `window_correction_threshold=50`),
@@ -478,7 +394,7 @@ the cloud module; `load_l2_data` in `calibration/io/data_loader.py`), and the en
 A cloud-screening bug on coarse (L2) data — `profiles_per_min` truncating to an int and mis-scaling
 the minimum-profile threshold — was fixed in **commit 0fb4cc4** (`calibration/io/data_loader.py`;
 `profiles_per_min` kept float). A related read-once regression that silently disabled the
-laser-energy (`energy_rejected`) filter for CL31/CL51/CL61 was fixed in commit f676614.
+laser-energy (`energy_rejected`) filter for CL31/ CL51/ CL61 was fixed in commit f676614.
 
 **Bottom line.** CL61 fix = the C_L fallback; yield win = the 30 s cadence at the literature gates
 (no relaxation), plus a ~34 % faster cloud step. Window transmission is a reject-only gate.

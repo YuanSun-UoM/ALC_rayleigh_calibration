@@ -1,11 +1,7 @@
 # Adversarial review of "The E-Profile Automatic Lidar and Ceilometer network", draft v0.8
 
-Reviewed on 2026-10-10 against the code of this repository (branch `remote-dark`, HEAD 18876dd), the saved
-outputs of the paper scripts (`C:/DATA/Projects/202606_E-PROFILE_calibration/figs_paper_validation/paper_v08/`),
-the local E-PROFILE archives and the cited literature. The review was done by one coordinating session and six
-delegated reviewers (manuscript, Rayleigh code, cloud code, validation scripts, Kalman/overlap/dark/availability,
-literature); every headline finding below was re-checked in the code by the coordinator. Nothing in the repository
-was modified except the files of this folder.
+Reviewed on 2026-10-10 against the code of this repository (branch `remote-dark`, HEAD 18876dd), the saved outputs of the paper scripts (`C:/DATA/Projects/202606_E-PROFILE_calibration/figs_paper_validation/paper_v08/`),
+the local E-PROFILE archives and the cited literature. The review was done by one coordinating session and six delegated reviewers (manuscript, Rayleigh code, cloud code, validation scripts, Kalman/overlap/dark/availability, literature); every headline finding below was re-checked in the code by the coordinator. Nothing in the repository was modified except the files of this folder.
 
 Detailed reports (statement-by-statement tables with file:line evidence):
 

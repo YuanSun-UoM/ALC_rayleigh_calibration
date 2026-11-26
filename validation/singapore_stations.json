@@ -1,0 +1,18 @@
+{
+  "stations": [
+    {
+      "wmo": "NUS",
+      "ident": "A",
+      "type": "CL31",
+      "group": "CL31",
+      "site": "NUS",
+      "lat": 1.2952,
+      "lon": 103.771,
+      "alt": 27.4,
+      "label": "NUS_A",
+      "box": [2.0, 103.0, 0.5, 104.5],
+      "start": "202611",
+      "end": "202611"
+    }
+  ]
+}

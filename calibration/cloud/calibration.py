@@ -748,7 +748,8 @@ def liquid_cloud_calibration_from_data(data: CeiloData, config: CloudCalConfig) 
                 f"NOT calibrated.") from exc
         trans2 = np.asarray(trans2, dtype="float64")
         if (trans2.size == 0 or not np.any(np.isfinite(trans2))
-                or np.all(trans2 == 1)):
+                #or np.all(trans2 == 1)):
+                or np.allclose(trans2, 1.0, rtol=0, atol=1e-10)
             raise RuntimeError(
                 f"Water-vapor correction at {config.wavelength:.2f} nm returned no "
                 f"usable transmission (empty/NaN/all-ones). Not calibrated.")

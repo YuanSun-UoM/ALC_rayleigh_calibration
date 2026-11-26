@@ -142,8 +142,7 @@ it cannot resolve a 0.19 nm line, and its centroid sits ≈ 0.2 nm too high.
 | CS135 (Campbell, context) | 912 nm (stable) | ±3.5 nm | Wiegner et al. 2019 | — | — |
 | CHM15k (context) | 1064 nm | n/a — outside the H₂O band, no WV | — | (1064.47, 0.5) | 1064.47 ± 0.10 |
 
-The operational values are set in `calibration/water_vapor_correction/water_vapor.py`
-(`LASER_SPECTRUM`): CL31 (909.7, 6.0), CL51 (910.0, 3.4), CL61 (910.74, 1.0), CHM15k (1064.47,
+The operational values are set in `calibration/water_vapor_correction/water_vapor.py` (`LASER_SPECTRUM`): CL31 (909.7, 6.0), CL51 (910.0, 3.4), CL61 (910.74, 1.0), CHM15k (1064.47,
 0.5), CHM8k (1064.0, 0.5) — matching this table.
 
 ### 2.3 CL51 — the only well-documented case (Δλ ≈ 3.4 nm)
@@ -167,14 +166,12 @@ needed.
 
 The CL31 uses a pulsed **multimode** InGaAs diode. Older specs and the ARM VCEIL handbook give
 λ₀ = 905 ± 10 nm at 25 °C with a typical FWHM ≈ 4 nm; newer units are quoted at 910 ± 10 nm
-(Wiegner et al. 2019). Notably the **current Vaisala CL31 datasheet (B210415EN, 2021) lists no
+(Wiegner et al. 2019). Notably, the **current Vaisala CL31 datasheet (B210415EN, 2021) lists no
 laser wavelength or spectral width at all** — only "pulsed diode laser, Class 1M". Kotthaus et al.
 (2016), the standard CL31 processing reference, discusses the instrument but not a precise emission
 linewidth.
 
-Our Qmini measurement gives a **broader 5–7 nm FWHM with the peak wandering 909.0–910.1 nm** between
-acquisitions — consistent with the multimode diode redistributing power among longitudinal modes,
-and broader than the ≈ 4 nm in the older literature. Our operational `CL31 = (909.7, 6.0)` sits in
+Our Qmini measurement gives a **broader 5–7 nm FWHM with the peak wandering 909.0–910.1 nm** between acquisitions — consistent with the multimode diode redistributing power among longitudinal modes, and broader than the ≈ 4 nm in the older literature. Our operational `CL31 = (909.7, 6.0)` sits in
 the measured range (and above the ~4 nm literature value); the breadth is real and is why a single
 nominal wavelength is only approximate for the CL31.
 
@@ -184,10 +181,10 @@ nominal wavelength is only approximate for the CL31.
 
 <!-- l55-update -->
 **Update 2026-11-02: 910.55 nm (correct) vs 910.74 nm (retired model).** 910.55 nm / FWHM 0.188 nm (σ 0.08 nm) is the correct CL61 emission line (Vaisala datasheet B211780EN, DA10 guide M212895EN-E).
-The width is no longer undocumented. σ = 0.08 nm (FWHM 0.188 nm) is a manufacturer value, quoted in the
-authors' reply to referee RC1. It is corroborated by the DA10 transmitter measurements (0.19–0.21 nm FWHM).
+The width is no longer undocumented. σ = 0.08 nm (FWHM 0.188 nm) is a manufacturer value, quoted in the authors' reply to referee RC1. It is corroborated by the DA10 transmitter measurements (0.19–0.21 nm FWHM).
 The DA10 guide also names 910.55 nm as the offline wavelength with low water-vapour absorption.
 **Verdicts changed:**
+
 1. The deliberate "~1 nm averaging" is withdrawn. It made the correction ~7× too strong (§3).
 2. The measured 910.74 nm is withdrawn. It is a centroid bias of the Qmini; 910.55 nm is the line to report.
 
@@ -205,10 +202,10 @@ linewidth:
 - [Laffineur et al. (2026, CONIOPOL, Uccle)](https://doi.org/10.5194/egusphere-2026-948) —
   "910.55 nm InGaAs diode laser"; no FWHM.
 
-So **the CL61 emission linewidth has not been reported in the literature or specified by Vaisala.**
-To our knowledge our Qmini campaign (910.74 ± 0.10 nm, a single **narrow** line, true width
-≤ 0.03 nm, apparent ≈ 1.5 nm limited by the spectrometer) is the **first measured characterisation
-of the CL61 emission spectrum** — a genuine contribution. Two consequences for the WV correction:
+  So **the CL61 emission linewidth has not been reported in the literature or specified by Vaisala.**
+  To our knowledge our Qmini campaign (910.74 ± 0.10 nm, a single **narrow** line, true width
+  ≤ 0.03 nm, apparent ≈ 1.5 nm limited by the spectrometer) is the **first measured characterisation
+  of the CL61 emission spectrum** — a genuine contribution. Two consequences for the WV correction:
 
 1. The CL61 line is much narrower than the CL31/CL51 multimode diodes (3–7 nm). It is **not** safe
    to inherit their ~3–4 nm widths, but it is **also not** safe to treat the CL61 as monochromatic
@@ -218,10 +215,10 @@ of the CL61 emission spectrum** — a genuine contribution. Two consequences for
    uses 910.55; at a ~1 nm bandwidth the difference is < 0.5 % on the WV correction (§3.1), so
    either is adequate, but the measured value is the more defensible one to report.
 
-Relatedly, Le et al. (2026, Fig. S2) show the CL61 **laser temperature cycling** (≈ 19–22 °C,
-~127 s period). At the CL51 drift of 0.27 nm K⁻¹ such swings imply sub-nm centre drift, reinforcing
-that a finite (~1 nm) spectral averaging — rather than a fixed monochromatic line — is the robust
-choice for the CL61 WV correction.
+   Relatedly, Le et al. (2026, Fig. S2) show the CL61 **laser temperature cycling** (≈ 19–22 °C,
+   ~127 s period). At the CL51 drift of 0.27 nm K⁻¹ such swings imply sub-nm centre drift, reinforcing
+   that a finite (~1 nm) spectral averaging — rather than a fixed monochromatic line — is the robust
+   choice for the CL61 WV correction.
 
 ### 2.6 Context — other instruments
 
@@ -241,57 +238,42 @@ choice for the CL61 WV correction.
   laser … can introduce significant errors"* — i.e. the spectrum is treated as an unmeasured
   manufacturer input.
 
-This literature consensus **matches our own sensitivity study** (§3, figure there) exactly: at fixed FWHM the
-CL61 910.55-vs-910.74 nm choice is ≈ 0.4–0.5 %; the FWHM itself is a ≈ 1–4 % lever; and the CL31
-broad band self-averages to < 1 % despite its wandering. The one regime the older literature does
-not emphasise — because it predates the narrow-line CL61 — is that a **near-monochromatic**
-treatment makes T²_wv swing ≈ 27 % within the ±0.10 nm centre uncertainty, which is why the ~1 nm
-averaging must be kept.
+  This literature consensus **matches our own sensitivity study** (§3, figure there) exactly: at fixed FWHM the
+  CL61 910.55-vs-910.74 nm choice is ≈ 0.4–0.5 %; the FWHM itself is a ≈ 1–4 % lever; and the CL31
+  broad band self-averages to < 1 % despite its wandering. The one regime the older literature does
+  not emphasise — because it predates the narrow-line CL61 — is that a **near-monochromatic**
+  treatment makes T²_wv swing ≈ 27 % within the ±0.10 nm centre uncertainty, which is why the ~1 nm
+  averaging must be kept.
 
 ---
 
-## 3. Sensitivity of T²_wv to the wavelength configuration
+## 3. Sensitivity of $T²_{wv}$ to the wavelength configuration
 
-**Question.** The WV correction weights the H₂O absorption cross-section by the laser emission
-spectrum (λ₀ and FWHM) to get the two-way transmission T²_wv. Across 905–915 nm the H₂O
-cross-section varies by orders of magnitude over fractions of a nanometre (Fig. a), so the assumed
-λ₀ and FWHM matter. How much does the *wavelength configuration* change T²_wv — the manufacturer
-value vs the measured one, the spectral width, and (for the CL31) the spectral breadth and
-inter-acquisition wandering?
+- $T^2_{wv}=$outgoing transmission ($T_{wv}$) $\times$ returning transmission ($T_{wv}$).
+- It depends on several factors:
+  - Atmospheric water-vapour concentration.
+  - Atmospheric temperature and pressure.
+  - Distance travelled through the atmosphere.
+  - Central laser wavelength ($\lambda_{0}$=909.7 nm).
+  - Laser spectral width (FWHM = 6.0 nm).
 
-**Emission wavelengths** (Qmini fibre spectrometer, Payerne, 2 June 2026; scale verified on the
-O₂ A-band to 0.1 nm): CHM15k 1064.47 ± 0.10 nm; CL61 910.74 ± 0.10 nm (single narrow line,
-apparent ≈1.5 nm FWHM spectrometer-limited, true scatter ≤0.03 nm); CL31 ≈5–7 nm FWHM centred
-≈909.7 nm, peak wandering 909.0–910.1 nm between acquisitions. Manufacturer CL61 value:
-**910.55 nm**. The operational WV code uses the **measured** values (`CL61 = (910.74, 1.0)`,
-`CL31 = (909.7, 6.0)`).
+**Question.** The WV correction weights the H₂O absorption cross-section by the laser emission spectrum (λ₀ and FWHM) to get the two-way transmission $T_{wv}$. Across 905–915 nm the H₂O cross-section varies by orders of magnitude over fractions of a nanometre (Fig. a), so the assumed λ₀ and FWHM matter. How much does the *wavelength configuration* change $T²_{wv}$ — the manufacturer value vs. the measured one, the spectral width, and (for the CL31) the spectral breadth and inter-acquisition wandering?
 
-**Metric:** median T²_wv over the **500–3000 m** comparison band (drives the validation bias, since
-β_corr = β / T²_wv) and over the **2–6 km** Rayleigh window (drives the lidar constant). "β impact"
-is the resulting change in corrected backscatter (β ∝ 1/T²_wv). Profiles from CAMS at Payerne.
+**Emission wavelengths** (Qmini fibre spectrometer, Payerne, 2 June 2026; scale verified on the O₂ A-band to 0.1 nm): CHM15k 1064.47 ± 0.10 nm; CL61 910.74 ± 0.10 nm (single narrow line, apparent ≈1.5 nm FWHM spectrometer-limited, true scatter ≤0.03 nm); CL31 ≈5–7 nm FWHM centred ≈909.7 nm, peak wandering 909.0–910.1 nm between acquisitions. Manufacturer CL61 value: **910.55 nm**. The operational WV code uses the **measured** values (`CL61 = (910.74, 1.0)`, `CL31 = (909.7, 6.0)`).
 
-*(Figure — WV correction vs laser-wavelength configuration at Payerne — not archived in this
-report tree; the source `figs_paper_validation/wv_wavelength_sensitivity.png` was not preserved.
-It showed: (a) the H₂O absorption cross-section across 905–915 nm at ~3 km (log scale) with the
-normalised laser spectra overlaid — CL61 manufacturer 910.55 nm, CL61 measured 910.74 nm, CL31
-909.7 nm / 6 nm FWHM — the CL61 narrow lines sampling individual absorption features while the CL31
-broad band averages over many; (b) two-way WV transmission T²_wv vs range for the three
-configurations with the CL61 FWHM 0.1–1.5 nm envelope shaded and the 500–3000 m comparison band
-greyed; (c) median T²_wv over 500–3000 m for every configuration. Reproduce with
-`wv_wavelength_sensitivity.py`, §6.)*
+**Metric:** median $T_{wv}$ over the **500–3000 m** comparison band (drives the validation bias, since
+$β_{corr} = β / T²_{wv}$) and over the **2–6 km** Rayleigh window (drives the lidar constant). "β impact" is the resulting change in corrected backscatter (β ∝ 1/T²_wv). Profiles from CAMS at Payerne.
+
+*(Figure — WV correction vs laser-wavelength configuration at Payerne — not archived in this report tree; the source `figs_paper_validation/wv_wavelength_sensitivity.png` was not preserved. It showed: (a) the H₂O absorption cross-section across 905–915 nm at ~3 km (log scale) with the normalised laser spectra overlaid — CL61 manufacturer 910.55 nm, CL61 measured 910.74 nm, CL31 909.7 nm / 6 nm FWHM — the CL61 narrow lines sampling individual absorption features while the CL31 broad band averages over many; (b) two-way WV transmission T²_wv vs range for the three configurations with the CL61 FWHM 0.1–1.5 nm envelope shaded and the 500–3000 m comparison band greyed; (c) median T²\_wv over 500–3000 m for every configuration. Reproduce with`wv_wavelength_sensitivity.py`, §6.)*
 
 ### 3.1 CL61 — manufacturer 910.55 nm vs measured 910.74 nm
 
 ⚠ CL61 numbers computed with the retired WV model 910.74 nm / 1.0 nm. The correct CL61 line is 910.55 nm / 0.188 nm (Vaisala datasheet B211780EN, DA10 guide M212895EN-E); see wv_cl61_91074_audit.md
 
 <!-- l55-update -->
-**Update 2026-11-02: 910.55 nm (correct) vs 910.74 nm (retired model).** 910.55 nm / FWHM 0.188 nm (σ 0.08 nm) is the correct CL61 emission line (Vaisala datasheet B211780EN, DA10 guide M212895EN-E).
-Rerun with the July setup (Payerne, same HITRAN LUT, night of the 15th ± 4 h, 500–3000 m median), but on
-**CAMS 0.4°** monthly: the 1° grid point at Payerne is ≈ 894 m too high (PWV −26 %), and it is not used for
-numbers labelled correct. Script `validation/wv_wavelength_sensitivity_l55.py`; log
+**Update 2026-11-02: 910.55 nm (correct) vs 910.74 nm (retired model).** 910.55 nm / FWHM 0.188 nm (σ 0.08 nm) is the correct CL61 emission line (Vaisala datasheet B211780EN, DA10 guide M212895EN-E). Rerun with the July setup (Payerne, same HITRAN LUT, night of the 15th ± 4 h, 500–3000 m median), but on **CAMS 0.4°** monthly: the 1° grid point at Payerne is ≈ 894 m too high (PWV −26 %), and it is not used for numbers labelled correct. Script `validation/wv_wavelength_sensitivity_l55.py`; log
 `DATA/wv_wavelength_sensitivity_l55.log`. The 1° replication of the July setup (`--cams1deg`, log
-`..._cams1deg.log`, figure `wv_wavelength_sensitivity_l55_cams1deg.png`) gives the same picture: β −11.9 …
-−16.2 %, absorption ×6.4–7.2.
+`..._cams1deg.log`, figure `wv_wavelength_sensitivity_l55_cams1deg.png`) gives the same picture: β −11.9 …−16.2 %, absorption ×6.4–7.2.
 
 | month | T²_wv 910.74/1.0 (retired model) | T²_wv 910.55/1.0 | **T²_wv 910.55/0.188 (correct)** | β change, correct vs retired | absorption ratio retired/correct |
 |---|---|---|---|---|---|
@@ -300,14 +282,11 @@ numbers labelled correct. Script `validation/wv_wavelength_sensitivity_l55.py`; 
 | 2026-04 | 0.819 | 0.815 | **0.972** | **−15.8 %** | ×6.4 |
 | 2026-05 | 0.837 | 0.833 | **0.976** | **−14.2 %** | ×6.7 |
 
-**Verdict changed.** The original comparison moved only the centre and kept FWHM = 1.0 nm, so it could not
-see the real error. At the correct line the two-way absorption is 6–7× smaller: 1.8 % instead of 13.1 % over
-0.5–3 km in March. The retired model therefore over-corrected CL61 β by +12 to +16 %, not by "< 0.5 %".
+**Verdict changed.** The original comparison moved only the centre and kept FWHM = 1.0 nm, so it could not see the real error. At the correct line the two-way absorption is 6–7× smaller: 1.8 % instead of 13.1 % over 0.5–3 km in March. The retired model therefore over-corrected CL61 β by +12 to +16 %, not by "< 0.5 %".
 
 ![CL61 laser models vs H2O lines; T²_wv profiles; monthly absorption — 910.74/1.0 (retired) vs 910.55/0.188 (correct)](figs_wv_resolution/wv_wavelength_sensitivity_l55.png)
 
-At the operational FWHM (1.0 nm) the 0.19 nm difference between the manufacturer and measured
-central wavelengths changes T²_wv by **< 0.5 %**, stable across the season:
+At the operational FWHM (1.0 nm) the 0.19 nm difference between the manufacturer and measured central wavelengths changes T²_wv by **< 0.5 %**, stable across the season:
 
 | month | T²_wv (910.55) | T²_wv (910.74) | β difference |
 |---|---|---|---|
@@ -350,9 +329,7 @@ The width matters only together with the centre:
 | **FWHM 1.0 nm (operational)** | **0.864** | **0.826** | **0** |
 | FWHM 1.5 nm | 0.873 | 0.836 | −1.0 % |
 
-The assumed **width** moves T²_wv more than the 0.19 nm centre shift: a near-monochromatic
-treatment raises the corrected β by ~4 % relative to FWHM 1.0 nm. A narrower line sees less
-*average* absorption only if it sits in a micro-window — which leads to the key caveat below.
+The assumed **width** moves T²_wv more than the 0.19 nm centre shift: a near-monochromatic treatment raises the corrected β by ~4 % relative to FWHM 1.0 nm. A narrower line sees less*average* absorption only if it sits in a micro-window — which leads to the key caveat below.
 
 ### 3.3 Key caveat — do **not** treat the CL61 as monochromatic
 
@@ -360,34 +337,21 @@ treatment raises the corrected β by ~4 % relative to FWHM 1.0 nm. A narrower li
 
 <!-- l55-update -->
 **Update 2026-11-02: 910.55 nm (correct) vs 910.74 nm (retired model).** 910.55 nm / FWHM 0.188 nm (σ 0.08 nm) is the correct CL61 emission line (Vaisala datasheet B211780EN, DA10 guide M212895EN-E).
-**Verdict changed.** At the correct line (910.55 nm / 0.188 nm, March, 500–3000 m) the ±0.10 nm centre
-test (CAMS 0.4°) gives T² 0.949 / 0.982 / 0.948, a β swing of **3.5 %**, not 27 %. The 27 % was computed for a narrow
-line at 910.74 nm, which sits on a line flank. At 910.55 nm the narrow line sits at the bottom of a
-≈ 0.3 nm-wide valley, so it is stable within the stated tolerance. Treating the CL61 as a narrow line is
-correct when it is centred at 910.55 nm; the retired 1 nm "robustness" width was the error. The residual
-risk is a temperature drift of the line: about 0.3 nm/K would leave the valley. That is a monitoring item.
+**Verdict changed.** At the correct line (910.55 nm / 0.188 nm, March, 500–3000 m) the ±0.10 nm centre test (CAMS 0.4°) gives T² 0.949 / 0.982 / 0.948, a β swing of **3.5 %**, not 27 %. The 27 % was computed for a narrow line at 910.74 nm, which sits on a line flank. At 910.55 nm the narrow line sits at the bottom of a ≈ 0.3 nm-wide valley, so it is stable within the stated tolerance. Treating the CL61 as a narrow line is correct when it is centred at 910.55 nm; the retired 1 nm "robustness" width was the error. The residual risk is a temperature drift of the line: about 0.3 nm/K would leave the valley. That is a monitoring item.
 
-The measured CL61 line is intrinsically narrow (true width ≤ 0.03 nm), so one might use a
-near-monochromatic spectrum. But then T²_wv becomes extremely sensitive to the **±0.10 nm
-wavelength-calibration uncertainty** (and to any laser drift), because the line can fall in a
-clear micro-window or directly on a strong H₂O line:
+The measured CL61 line is intrinsically narrow (true width ≤ 0.03 nm), so one might use a near-monochromatic spectrum. But then T²_wv becomes extremely sensitive to the **±0.10 nm
+wavelength-calibration uncertainty** (and to any laser drift), because the line can fall in a clear micro-window or directly on a strong H₂O line:
 
 | FWHM | T²_wv at λ₀−0.1 | at λ₀ | at λ₀+0.1 | β swing over ±0.1 nm |
 |---|---|---|---|---|
 | 0.1 nm | 0.982 | 0.831 | 0.771 | **27 %** |
 | 1.0 nm | 0.862 | 0.864 | 0.868 | **0.7 %** |
 
-→ A monochromatic CL61 model would make the WV correction swing **≈ 27 %** within the measurement
-uncertainty alone. The operational **FWHM = 1.0 nm** is therefore a deliberate, robust choice:
-averaging over ~1 nm smooths the line structure so the correction is insensitive to the exact
-(uncertain) centre. Using the true narrow line would require pinning λ₀ to < 0.01 nm and tracking
-its drift — not warranted for a ~0.5 % gain.
+→ A monochromatic CL61 model would make the WV correction swing **≈ 27 %** within the measurement uncertainty alone. The operational **FWHM = 1.0 nm** is therefore a deliberate, robust choice: averaging over ~1 nm smooths the line structure so the correction is insensitive to the exact (uncertain) centre. Using the true narrow line would require pinning λ₀ to < 0.01 nm and tracking its drift — not warranted for a ~0.5 % gain.
 
 ### 3.4 CL31 — broad band self-averages despite the wandering
 
-The CL31 has a large *nominal* spectral uncertainty (≈5–7 nm FWHM, peak wandering 909.0–910.1 nm),
-yet the WV correction is **robust**: over the full λ₀ × FWHM range the median T²_wv stays within
-**0.873–0.879** (a **< 1 %** β spread):
+The CL31 has a large *nominal* spectral uncertainty (≈5–7 nm FWHM, peak wandering 909.0–910.1 nm), yet the WV correction is **robust**: over the full λ₀ × FWHM range the median T²_wv stays within **0.873–0.879** (a **< 1 %** β spread):
 
 | config | T²_wv (500–3000 m) |
 |---|---|
@@ -422,8 +386,7 @@ Corrected CL61 rows:
 | CL61 ±0.10 nm centre | 27 % (narrow line at 910.74) | **3.5 %** (narrow line at 910.55) |
 | CL61 two-way absorption, 2–6 km window | 17 % (T² 0.826, 1°) | **2.4 % (T² 0.976, 0.4°)** |
 
-**Bottom line changed:** for the CL61 the wavelength configuration is NOT a < 1 % term. The retired model
-biased the CL61 WV correction by +12 to +16 % in β. The CL31 conclusions (< 1 %) are unchanged.
+**Bottom line changed:** for the CL61 the wavelength configuration is NOT a < 1 % term. The retired model biased the CL61 WV correction by +12 to +16 % in β. The CL31 conclusions (< 1 %) are unchanged.
 
 | Factor | β impact on WV correction | note |
 |---|---|---|
@@ -433,14 +396,7 @@ biased the CL61 WV correction by +12 to +16 % in β. The CL31 conclusions (< 1 %
 | CL31 λ₀ 909.0–910.1 nm × FWHM 5–7 nm | **< 1 %** | broad band self-averages; robust |
 | CHM15k (1064 nm) | — | outside band, no WV |
 
-**Bottom line.** With the operational configuration the wavelength *configuration* contributes
-**< 1 %** to the WV correction for both 910 nm instruments — far below the WV correction itself
-(≈ 16–18 %, see §4) and the other calibration sensitivities (method ≈ 14 pts, Ångström ≈ 14
-pts/unit). The Qmini measurements confirm the operational values, and the manufacturer 910.55 nm
-would have been equally fine for the CL61. The one thing to avoid is a **monochromatic** CL61
-model: at the true narrow linewidth the ±0.10 nm wavelength uncertainty would swing the WV
-correction by ~27 %, so the ~1 nm spectral averaging must be kept. For the CL31, the broad emission
-band makes the WV correction insensitive to its (poorly defined, wandering) central wavelength.
+**Bottom line.** With the operational configuration the wavelength *configuration* contributes **< 1 %** to the WV correction for both 910 nm instruments — far below the WV correction itself (≈ 16–18 %, see §4) and the other calibration sensitivities (method ≈ 14 pts, Ångström ≈ 14 pts/unit). The Qmini measurements confirm the operational values, and the manufacturer 910.55 nm would have been equally fine for the CL61. The one thing to avoid is a **monochromatic** CL61 model: at the true narrow linewidth the ±0.10 nm wavelength uncertainty would swing the water vapor (WV) correction by ~27 %, so the ~1 nm spectral averaging must be kept. For the CL31, the broad emission band makes the WV correction insensitive to its (poorly defined, wandering) central wavelength.
 
 ---
 
@@ -467,10 +423,10 @@ correct line, the WV correction in the CL61 calibration is a **3–4 % term**:
 - The MATLAB L2 sensitivity run (`sensitivity_payerne_wv.m`) was not repeated. MATLAB is outside this
   repository and has the CL61 spectrum hard-coded to 910.74/1.0; the Python numbers above replace it.
 
-**Question.** Does the WV absorption correction **in the CL61 Rayleigh calibration** matter, and by
-how much? The CL61 emits at 910.74 nm, inside the H₂O absorption band, so the high molecular-
-reference region used by the Rayleigh calibration is itself attenuated by WV. If that attenuation
-is not removed, the retrieved lidar constant is biased low (Wiegner & Gasteiger, 2015).
+  **Question.** Does the WV absorption correction **in the CL61 Rayleigh calibration** matter, and by
+  how much? The CL61 emits at 910.74 nm, inside the H₂O absorption band, so the high molecular-
+  reference region used by the Rayleigh calibration is itself attenuated by WV. If that attenuation
+  is not removed, the retrieved lidar constant is biased low (Wiegner & Gasteiger, 2015).
 
 ### 4.1 Method — calibration run twice
 
@@ -481,10 +437,7 @@ The Rayleigh lidar constant `C_L = RCS/β_att` (Wiegner convention) for the Paye
   (`apply_wv_correction = 1`, the production setting);
 - **no-WV calib** — same fit without that division (`apply_wv_correction = 0`).
 
-**Everything else is identical**: same 30 m CL61 L2, same Kalman filter, same display-side WV
-correction and Ångström scaling, same CHM15k (Rayleigh, 1064 nm) reference, same screening and
-30 m comparison grid. The two CL61 channels therefore differ **only in the calibration constant**,
-isolating the effect of the WV correction *in the calibration*.
+**Everything else is identical**: same 30 m CL61 L2, same Kalman filter, same display-side WV correction and Ångström scaling, same CHM15k (Rayleigh, 1064 nm) reference, same screening and 30 m comparison grid. The two CL61 channels therefore differ **only in the calibration constant**, isolating the effect of the WV correction *in the calibration*.
 
 ### 4.2 Results
 
@@ -495,8 +448,7 @@ isolating the effect of the WV correction *in the calibration*.
 | WV calib | 0.595 | — |
 | no-WV calib | 0.514 | **0.86** |
 
-The ratio **0.86 ≈ T²_wv(ref)**: the WV-uncorrected constant is low by the two-way WV transmission
-at the molecular reference, so the WV correction **raises the constant by ≈ 16 %** (1 / 0.86).
+The ratio **0.86 ≈ T²_wv(ref)**: the WV-uncorrected constant is low by the two-way WV transmission at the molecular reference, so the WV correction **raises the constant by ≈ 16 %** (1 / 0.86).
 
 **Validation against the CHM15k (Rayleigh), 500–3000 m AGL:**
 
@@ -528,10 +480,10 @@ Reproduce with `sensitivity_payerne_wv.m`, §6.)*
   the CL61 coordinates left at 0,0 over-estimated this at ≈ 25 %: the Gulf-of-Guinea CAMS column is
   far moister than Payerne — hence the mandatory station-coordinate patch, see §6.)*
 
-**Conclusion.** The water-vapour correction must be applied in the Rayleigh calibration of 910 nm
-ALCs; omitting it biases the CL61 lidar constant by ≈ 16 % and the validated attenuated backscatter
-accordingly (+1.7 % → +19.3 % vs the 1064 nm reference). The production dataset uses it
-(`apply_wv_correction = 1`), and — per §0 — a no-WV degraded mode is rejected outright.
+  **Conclusion.** The water-vapour correction must be applied in the Rayleigh calibration of 910 nm
+  ALCs; omitting it biases the CL61 lidar constant by ≈ 16 % and the validated attenuated backscatter
+  accordingly (+1.7 % → +19.3 % vs the 1064 nm reference). The production dataset uses it
+  (`apply_wv_correction = 1`), and — per §0 — a no-WV degraded mode is rejected outright.
 
 ---
 
@@ -561,19 +513,14 @@ Payerne, CAMS-vs-radiosonde error on C at a 2 km cloud base, median [P10, P90]:
 
 The verdict keeps its direction and becomes stronger. For the CL61 every source and resolution error
 shrinks about 6×, because the correction itself is about 6× smaller. The "6–30 % correction vs IWV"
-magnitude now describes the CL31/CL51; for the CL61 at 910.55 nm it is ≈ 3 %. The valley-orography concern
-remains real for the CL31/CL51 stations (Radstadt, Samedan, Robiei unchanged).
+magnitude now describes the CL31/CL51; for the CL61 at 910.55 nm it is ≈ 3 %. The valley-orography concern remains real for the CL31/CL51 stations (Radstadt, Samedan, Robiei unchanged).
 
 ![10 stations, 910.55 nm (correct)](figs_wv_resolution/fig_wv_10stations_impact_l55.png)
 ![Payerne seasonal, 910.55 nm (correct)](figs_wv_resolution/fig_wv_payerne_seasonal_l55.png)
 
 Beyond the *spectral* configuration (§3), the WV correction depends on the **humidity profile
-source** — its horizontal resolution, its vertical resolution in the boundary layer, and its
-temporal sampling. This section quantifies those, comparing the operational **CAMS 0.4°** (L137
-model levels) against the **CAMS 1° fallback**, against **ERA5 0.25°** and hourly IFS, and against
-**radiosonde truth** at Payerne. The error metric is ΔC, the resulting error on the cloud-
-calibration constant at a 2 km cloud base (β ∝ 1/T²_wv, so a T²_wv error maps directly to a C
-error). Ten stations spanning flat lowland to deep Alpine valley are used (2025).
+source** — its horizontal resolution, its vertical resolution in the boundary layer, and its temporal sampling. This section quantifies those, comparing the operational **CAMS 0.4°** (L137 model levels) against the **CAMS 1° fallback**, against **ERA5 0.25°** and hourly IFS, and against **radiosonde truth** at Payerne. The error metric is ΔC, the resulting error on the cloud-
+calibration constant at a 2 km cloud base (β ∝ 1/T²_wv, so a T²_wv error maps directly to a C error). Ten stations spanning flat lowland to deep Alpine valley are used (2025).
 
 **Headline findings.**
 - **Flat/lowland sites are ~1 % or better.** Where the model orography matches the station
@@ -597,22 +544,22 @@ error). Ten stations spanning flat lowland to deep Alpine valley are used (2025)
   within ≈ ±2 % across the IWV range, i.e. the WV correction is applied robustly even in the moist
   summer boundary layer.
 
-![Coarse-CAMS horizontal-resolution impact on the WV correction — 10 stations (2025). (a) grid-cell altitude (orography) mismatch, CAMS 1° (grey) vs CAMS 0.4° operational (green), cell − station [m]; (b) resulting cloud-calibration error ΔC at 2 km vs independent ERA5, summer; (c) |ΔC| grows with |CAMS 0.4° orography error| — flat sites (blue) cluster < 1 %, mountain/valley sites (red, Aosta/Samedan/Radstadt) rise with the mismatch.](figs_wv_resolution/fig_wv_10stations_impact.png)
+  ![Coarse-CAMS horizontal-resolution impact on the WV correction — 10 stations (2025). (a) grid-cell altitude (orography) mismatch, CAMS 1° (grey) vs CAMS 0.4° operational (green), cell − station [m]; (b) resulting cloud-calibration error ΔC at 2 km vs independent ERA5, summer; (c) |ΔC| grows with |CAMS 0.4° orography error| — flat sites (blue) cluster < 1 %, mountain/valley sites (red, Aosta/Samedan/Radstadt) rise with the mismatch.](figs_wv_resolution/fig_wv_10stations_impact.png)
 
-![WV transmission by model resolution — flat plateau vs deep Alpine valley (2025-07-15 12 UT). Left: Payerne (490 m, CL61), CAMS 0.4° orography error +289 m — CAMS 1° (dotted), CAMS 0.4° operational (red dashed) and ERA5 0.25° (blue) T²_wv(range) essentially coincide. Right: Aosta (560 m, CL61), CAMS 0.4° orography error +1627 m — the operational CAMS profiles depart markedly from ERA5, the signature of the valley being filled with mountain in the coarse grid.](figs_wv_resolution/fig_wv_10stations_profiles.png)
+  ![WV transmission by model resolution — flat plateau vs deep Alpine valley (2025-07-15 12 UT). Left: Payerne (490 m, CL61), CAMS 0.4° orography error +289 m — CAMS 1° (dotted), CAMS 0.4° operational (red dashed) and ERA5 0.25° (blue) T²_wv(range) essentially coincide. Right: Aosta (560 m, CL61), CAMS 0.4° orography error +1627 m — the operational CAMS profiles depart markedly from ERA5, the signature of the valley being filled with mountain in the coarse grid.](figs_wv_resolution/fig_wv_10stations_profiles.png)
 
-![Payerne — seasonal WV correction error (CAMS 0.4° operational vs radiosonde truth). (a) ΔC at 2 km cloud base by source (CAMS, hourly IFS) and season (winter/summer) — box spread within ±1–1.5 %; (b) correction magnitude 100·(1−T²) at 2 km vs integrated water vapour IWV, winter (blue) and summer (orange) sondes — rising from ≈ 6 % at 5 mm to ≈ 30 % at 40 mm; (c) source error ΔC (CAMS − sonde) vs IWV — bounded within ≈ ±2 % across the IWV range.](figs_wv_resolution/fig_wv_payerne_seasonal.png)
+  ![Payerne — seasonal WV correction error (CAMS 0.4° operational vs radiosonde truth). (a) ΔC at 2 km cloud base by source (CAMS, hourly IFS) and season (winter/summer) — box spread within ±1–1.5 %; (b) correction magnitude 100·(1−T²) at 2 km vs integrated water vapour IWV, winter (blue) and summer (orange) sondes — rising from ≈ 6 % at 5 mm to ≈ 30 % at 40 mm; (c) source error ΔC (CAMS − sonde) vs IWV — bounded within ≈ ±2 % across the IWV range.](figs_wv_resolution/fig_wv_payerne_seasonal.png)
 
-![Payerne — water-vapour correction vs profile source and season (radiosonde = truth). Top row winter (2025-01-15, IWV = 10 mm), bottom row summer (2025-07-15, IWV = 29 mm). (a,d) humidity profile n_H₂O — radiosonde (black), IFS at point hourly (blue), CAMS 0.4° 3-hourly (red dashed); (b,e) resulting T²_wv(height); (c,f) cloud-calibration error ΔC vs cloud-base height for CAMS − sonde (red) and IFS − sonde (blue) — errors within ≈ ±1–2 % up to a 4 km cloud base at this flat site.](figs_wv_resolution/fig_wv_payerne_profiles.png)
+  ![Payerne — water-vapour correction vs profile source and season (radiosonde = truth). Top row winter (2025-01-15, IWV = 10 mm), bottom row summer (2025-07-15, IWV = 29 mm). (a,d) humidity profile n_H₂O — radiosonde (black), IFS at point hourly (blue), CAMS 0.4° 3-hourly (red dashed); (b,e) resulting T²_wv(height); (c,f) cloud-calibration error ΔC vs cloud-base height for CAMS − sonde (red) and IFS − sonde (blue) — errors within ≈ ±1–2 % up to a 4 km cloud base at this flat site.](figs_wv_resolution/fig_wv_payerne_profiles.png)
 
-![Payerne — benefit of 1-hourly vs 3-hourly WV sampling (hourly IFS as truth, error at 2 km cloud base). (a) diurnal T²_wv (summer 07-15): hourly IFS truth vs 3-hourly sampled+interpolated track closely; (b) winter ΔC histogram from 3-hourly sampling: RMS = 0.40 %, P95 = 0.79 %; (c) summer ΔC histogram: RMS = 0.38 %, P95 = 0.84 %.](figs_wv_resolution/fig_wv_payerne_temporal.png)
+  ![Payerne — benefit of 1-hourly vs 3-hourly WV sampling (hourly IFS as truth, error at 2 km cloud base). (a) diurnal T²_wv (summer 07-15): hourly IFS truth vs 3-hourly sampled+interpolated track closely; (b) winter ΔC histogram from 3-hourly sampling: RMS = 0.40 %, P95 = 0.79 %; (c) summer ΔC histogram: RMS = 0.38 %, P95 = 0.84 %.](figs_wv_resolution/fig_wv_payerne_temporal.png)
 
-**Operational consequence.** The operational monthly **0.4°** CAMS (with the per-month **1°
-fallback**) is adequate for flat and lowland stations. For **deep-valley Alpine sites** the coarse-
-grid orography error is the leading WV-correction uncertainty (metres of altitude mismatch, not
-resolution as such); this is a known limitation flagged for those stations, not a reason to reject
-the correction. The 3-hourly cadence and the manufacturer-vs-measured wavelength choice are both
-negligible by comparison.
+  **Operational consequence.** The operational monthly **0.4°** CAMS (with the per-month **1°
+  fallback**) is adequate for flat and lowland stations. For **deep-valley Alpine sites** the coarse-
+  grid orography error is the leading WV-correction uncertainty (metres of altitude mismatch, not
+  resolution as such); this is a known limitation flagged for those stations, not a reason to reject
+  the correction. The 3-hourly cadence and the manufacturer-vs-measured wavelength choice are both
+  negligible by comparison.
 
 ---
 
@@ -657,7 +604,7 @@ negligible by comparison.
 ## Sources
 
 - [Wiegner & Gasteiger (2015), AMT 8, 3971–3984](https://doi.org/10.5194/amt-8-3971-2015) — WV correction (WAPL); HITRAN+MT-CKD LUT; averaging over the laser spectrum; CL51 Δλ ≈ 3.4 nm; input relevance order.
-- [Wiegner et al. (2019, CeiLinEx2015), AMT 12, 471–490](https://doi.org/10.5194/amt-12-471-2019) — validation of W&G 2015; CL31/CL51 910±10 nm; CS135 912±3.5 nm; dT_w,eff/dλ > 0.02 nm⁻¹.
+- [Wiegner et al. (2019, CeiLinEx2015), AMT 12, 471–490](https://doi.org/10.5194/amt-12-471-2019) — validation of W&G 2015; CL31/CL51 910±10 nm; CS135 912±3.5 nm; dT_w, eff/dλ > 0.02 nm⁻¹.
 - [Hopkin et al. (2019), AMT 12, 4131–4147](https://doi.org/10.5194/amt-12-4131-2019) — E-PROFILE operational reference; O'Connor liquid-cloud calib + empirical `Twv = 1 − 0.17·IWV^0.52`; agrees with WAPL to 2 %.
 - [Kotthaus et al. (2016), AMT 9, 3769–3791](https://doi.org/10.5194/amt-9-3769-2016) — CL31 processing; acknowledges but neglects WV.
 - [O'Connor et al. (2004), JAOT 21, 777](https://journals.ametsoc.org/view/journals/atot/21/5/1520-0426_2004_021_0777_atfaoc_2_0_co_2.xml) — liquid-cloud calibration reference.

@@ -425,6 +425,28 @@ def _cfgrib_to_dataset(grib_path):
 # ----------------------------------------------------------------------------
 # Geopotential / altitude on model levels
 # ----------------------------------------------------------------------------
+def extract_surface_field(ds, name):
+    """Extract a valid CAMS surface field independently of level storage."""
+    da = ds[name]
+    if "level" in da.dims:
+        if 1 in da.level.values:
+            surface = da.sel(level=1, drop=True)
+            if not np.isfinite(surface.values).all():
+                surface = da.sel(level=da.level.max(), drop=True)
+        else:
+            surface = da.sel(level=da.level.max(), drop=True)
+    else:
+        surface = da
+    values = surface.transpose(
+        "time", "latitude", "longitude"
+    ).values.astype(np.float64)
+    if not np.isfinite(values).all():
+        raise ValueError(
+            f"Invalid CAMS surface field: {name}. "
+            f"Finite fraction: {np.isfinite(values).mean():.4f}"
+        )
+    return values
+
 def compute_geopotential(ds):
     """Hydrostatic integration from the surface upward over the contiguous
     model-level block. Returns z [m2 s-2], altitude ASL [m], altitude AGL [m].
@@ -435,10 +457,12 @@ def compute_geopotential(ds):
     A = np.asarray(A_HALF)
     B = np.asarray(B_HALF)
 
-    ibot = int(np.where(levels == levels.max())[0][0])    # model level 137
-    sp = np.exp(ds["lnsp"].isel(level=ibot).values).astype(np.float64)   # Pa
-    zs = ds["z"].isel(level=ibot).values.astype(np.float64)              # m2 s-2 (orography)
-
+    #ibot = int(np.where(levels == levels.max())[0][0])    # model level 137
+    #sp = np.exp(ds["lnsp"].isel(level=ibot).values).astype(np.float64)   # Pa
+    #zs = ds["z"].isel(level=ibot).values.astype(np.float64)              # m2 s-2 (orography)
+    sp = np.exp(extract_surface_field(ds, "lnsp"))
+    zs = extract_surface_field(ds, "z")
+    
     t = ds["t"].values.astype(np.float64)
     q = ds["q"].values.astype(np.float64)
 
@@ -496,14 +520,18 @@ def build_output(ds, out_path):
     # the full model-level geopotential into z instead corrupts the surface reference
     # (the reader then picks an upper-level value ~24 km too high). The per-level
     # geopotential height is provided separately as `altitude` (geometric ASL).
-    levels = ds["level"].values.astype(int)
-    ibot = int(np.where(levels == levels.max())[0][0])    # surface = model level 137
+    #levels = ds["level"].values.astype(int)
+    #ibot = int(np.where(levels == levels.max())[0][0])    # surface = model level 137
 
+    #def _surface_only(name):
+        #full = np.full((nt, nl, ny, nx), np.nan, np.float64)
+        #full[:, 0] = np.asarray(ds[name].isel(level=ibot).values, np.float64)
+        #return full
     def _surface_only(name):
         full = np.full((nt, nl, ny, nx), np.nan, np.float64)
-        full[:, 0] = np.asarray(ds[name].isel(level=ibot).values, np.float64)
+        full[:, 0] = extract_surface_field(ds, name)
         return full
-
+        
     out["z"] = (dims, _surface_only("z"))
     out["z"].attrs = {"units": "m**2 s**-2",
                       "long_name": "Surface geopotential (orography)",

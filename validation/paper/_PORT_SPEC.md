@@ -60,9 +60,9 @@ For each channel:
 - **EARLINET**: `read_earlinet_att_backscatter(station, startDate, endDate)` (see §3)
   - Cached per physical source key: `{source}|{WIGOS_ID}|{identifier}` (EARLINET: `earlinet|{station}`)
 
-**Step 2: Solar Zenith Angle (line 106)**
+  **Step 2: Solar Zenith Angle (line 106)**
 
-`sza = solar_zenith_angle(L2.time, L2.station_latitude, L2.station_longitude)` (see §5)
+  `sza = solar_zenith_angle(L2.time, L2.station_latitude, L2.station_longitude)` (see §5)
 - Returns [deg], shape (Nprofiles, 1)
 
 **Step 3: Cloud-Base Height (lines 109–114)**
@@ -102,7 +102,7 @@ beta = beta_L2 .* correction   % element-wise multiplication
   ```
   - Interpretation: `beta_corrected = beta_L2 * (CL_L2 / CL_Rayleigh)` — converts from L2's calibration to Rayleigh
 
-**Case 'cloud':**
+  **Case 'cloud':**
 - Load: `{folderCloudKalman}/calibration_{wig}_{identifier}.mat`
 - Extract: `kal.daily_dates`, `kal.daily_C_kalman` [cloud lidar constant]
 - `C_kal = interp_calib(kal.daily_dates, kal.daily_C_kalman, L2.time)` (clamping)
@@ -111,9 +111,9 @@ beta = beta_L2 .* correction   % element-wise multiplication
   correction = C_kal   [direct application, already in Mm⁻¹ sr⁻¹ units]
   ```
 
-**Step 5: Optional Background Correction (lines 121–126)**
+  **Step 5: Optional Background Correction (lines 121–126)**
 
-If `ch.bgCorrection == true`:
+  If `ch.bgCorrection == true`:
 - `[bgProfile, ~] = estimate_background_profile(L2, sza, bgMinRangeAGL)` (see §4)
 - `[beta_bg, ~] = apply_background_correction(beta_L2, L2, sza, bgProfile)` (see §4.2)
 - `beta = beta_bg .* correction` (apply correction to background-corrected signal)
@@ -129,7 +129,7 @@ If `900 ≤ wavelength ≤ 920` and not manually disabled:
   - **Key rule:** Months without CAMS data → profiles set to NaN (not approximated)
   - Returns `wvInfo` struct with: `.applied` (bool), `.wavelength`, `.laser_fwhm`, `.months`, `.months_excluded`, `.median_t2`, `.n_excluded`
 
-**Step 7: Wavelength Normalization to Target (lines 138–151)**
+  **Step 7: Wavelength Normalization to Target (lines 138–151)**
 
 1. Read channel wavelength: `lambda = L2.l0_wavelength` [nm]
 2. Choose model: default 'angstrom' or per-channel override
@@ -147,9 +147,9 @@ If `900 ≤ wavelength ≤ 920` and not manually disabled:
    - Example: λ=910 nm, λ_target=1064 nm, α=1 → `β_1064 = β_910 × (910/1064)^1 = β_910 × 0.856`
    - **Sign convention:** Exponent α > 0 means shorter wavelength → larger backscatter (Ångström scaling).
 
-**Step 8: Two Data Streams (lines 153–156)**
+   **Step 8: Two Data Streams (lines 153–156)**
 
-**Display stream (quality flagged only):**
+   **Display stream (quality flagged only):**
 ```matlab
 beta_disp = beta
 beta_disp(L2.quality_flag > 0) = NaN   % mask quality_flag != 0
@@ -211,7 +211,7 @@ if cfg.snrThreshold > 0:
 
 #### 1.5 wv_params_for_type (lines 378–397)
 
-Measured emission wavelength and FWHM per instrument type (Payerne Qmini campaign 2026-06-02):
+Measured emission wavelength and full width at half maximum (FWHM) per instrument type (Payerne Qmini campaign 2026-06-02):
 
 | Type | λ₀ [nm] | FWHM [nm] |
 |------|---------|-----------|
@@ -222,6 +222,10 @@ Measured emission wavelength and FWHM per instrument type (Payerne Qmini campaig
 | MINI-MPL, MINIMPL, MPL | 532.0 | 0.1 |
 | EARLINET | 1064.0 | 0.5 |
 | Default (unrecognized) | 910.0 | 3.4 |
+
+- λ₀: central wavelength
+- FWHM: spectral width at 50% of the peak intensity
+- Taking CL31 as an example, $λ_\textrm{lower}$= 909.7-6/2 =906.7 nm, $λ_\textrm{upper}$=909.7+6/2 =912.7 nm.
 
 #### 1.6 interp_calib (§2 reference)
 
@@ -282,6 +286,7 @@ Two-component (molecular + aerosol) wavelength conversion for large wavelength s
    - `beta_aer = beta - bml_z` [Mm⁻¹ sr⁻¹, broadcasts over time]
    - `beta_t = bmt_z + beta_aer / wl_corr`
    
+
 **Formula:**
 ```
 β_target = β_mol(λ_target, z) + [β(λ, z) − β_mol(λ, z)] × (λ_target/λ)^α
@@ -407,7 +412,7 @@ Load corrected Python Rayleigh calibration CSV, apply Kalman filter, return dail
   - `'StartDate'`, `'EndDate'`: datetime, filter nights within range (default: NaT = no limit)
   - `'Recompute'`: ignore cache, recompute (default: false)
 
-**Output:** `kal` struct or `[]` (empty if no usable data)
+  **Output:** `kal` struct or `[]` (empty if no usable data)
 ```matlab
 kal.daily_dates        % (N x 1) datetime, daily Kalman grid
 kal.daily_C            % (N x 1) raw daily-median CL [lidar constant units]

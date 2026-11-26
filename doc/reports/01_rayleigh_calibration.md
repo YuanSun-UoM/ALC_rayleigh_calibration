@@ -255,8 +255,7 @@ ISO/IEC Guide 98-3:2008.)
 
 **Quality validation** ran 9 automated tests (ensemble CV, inter-window spread, LR sensitivity,
 modified-Z outliers, u/CL ratio, physical-range, ensemble size, window R², relative uncertainty) and
-graded EXCELLENT / GOOD / ACCEPTABLE / MARGINAL / FAILED. Instrument-specific physical-CL bounds were
-used (CHM15k/CHM8k 1e10–1e13; Vaisala CL61/CL31/CL51 0.1–100; Mini-MPL 1e4–1e7; generic 1e-4–1e4).
+graded EXCELLENT / GOOD / ACCEPTABLE / MARGINAL / FAILED. Instrument-specific physical-CL bounds were used (CHM15k/CHM8k 1e10–1e13; Vaisala CL61/CL31/CL51 0.1–100; Mini-MPL 1e4–1e7; generic 1e-4–1e4).
 
 Standard vs robust, as designed:
 
@@ -709,6 +708,8 @@ Toulouse-MPL_MPL | Mini-MPL | bellini | 58 | 1.4 | 28.3 | 27.0 | 18.5 | 56
   lower-SNR 910 nm ALCs its 3–7 km band yields fewer points.
 - **CL31 / CL51 (910 nm, noisy)** rarely yield a clean molecular window under any gated method —
   confirming they should use the **liquid-cloud calibration** as primary, Rayleigh only opportunistically.
+  - The repository is named `ALC_rayleigh_calibration` supports two calibration methods: liquid-cloud calibration and Rayleigh calibration.
+  
 - **Feed the per-night constants to the Kalman**, which absorbs the residual outliers.
 
 ---
@@ -995,7 +996,7 @@ Mean over all 24 instruments:
 - **Bellini/ALICENET is last (σ_SD 14.1 %, yield 34 %)** and **fails entirely on CL61** (3–7 km band,
   no SNR at 910 nm).
 
-**Per instrument type:**
+  **Per instrument type:**
 
 | group | most precise (σ_SD) | E-PROF v2 | note |
 |---|---|---|---|
@@ -1055,11 +1056,11 @@ Per-instrument **median σ_SD by type**: **CHM15k 9.7 %** (4.5–14.2), **Mini-M
   CHM15k (only E-PROF v1.2 on 7 nights, σ_night 31.7 % — its spring-2026 aerosol defeats the strict
   gates).
 
-*(Figure — per-instrument calibration-constant time series, E-PROF v1.2 vs E-PROF v2, title colour =
-type. Source figure `l1_2026_variability/timeseries_l1_2026.png` not committed to this repo.)*
+  *(Figure — per-instrument calibration-constant time series, E-PROF v1.2 vs E-PROF v2, title colour =
+  type. Source figure `l1_2026_variability/timeseries_l1_2026.png` not committed to this repo.)*
 
-The E-PROF v2 series (red) sit in a tighter band than E-PROF v1.2 (blue), whose spikes are the
-spurious-window nights that inflate its CV.
+  The E-PROF v2 series (red) sit in a tighter band than E-PROF v1.2 (blue), whose spikes are the
+  spurious-window nights that inflate its CV.
 
 ### 6.4 CL61 cross-check — Rayleigh vs liquid-cloud calibration
 

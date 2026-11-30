@@ -272,6 +272,7 @@ def _read_cams_columns(
             z_surf = np.full(int(sub.sizes["time"]), float(np.asarray(sub["z"].values)), dtype="float64")
             lnsp = np.asarray(sub["lnsp"].values, dtype="float64").ravel()
         else:
+            # use the ceilometer file's station coordinates to select the nearest CAMS grid point
             sub = ds.sel(latitude=latitude, longitude=longitude, method="nearest")
             z_surf = _cams_surface_series(sub, "z")
             lnsp = _cams_surface_series(sub, "lnsp")
